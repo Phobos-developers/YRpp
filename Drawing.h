@@ -100,6 +100,23 @@ public:
 };
 #pragma pack(pop)
 
+struct HSVClass
+{
+    BYTE H;
+    BYTE S;
+    BYTE V;
+
+    operator RGBClass() const
+    {
+        RGBClass result;
+        this->ToRGB(result);
+        return result;
+    }
+
+private:
+    RGBClass* ToRGB(RGBClass& result) const { JMP_THIS(0x517440); }
+};
+
 struct DirtyAreaStruct
 {
 	RectangleStruct Rect;
