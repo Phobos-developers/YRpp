@@ -97,6 +97,8 @@ public:
 struct HashString
 {
 	char Name[256];
+
+	bool operator==(const HashString& other) const { return strcmp(Name, other.Name) == 0; }
 };
 
 struct SchemeNode
