@@ -20,7 +20,7 @@ public:
 
 	static WORD const DefaultTransparentColor = COLOR_PURPLE;
 
-	//Load a PCX file
+	// Load a PCX file
 	bool LoadFile(const char* pFileName, int flag1 = 2, int flag2 = 0)
 	{
 		if(Instance.GetSurface(pFileName, nullptr)) {
@@ -32,6 +32,18 @@ public:
 	// Get a BSurface for a PCX file. File needs to be loaded some time first!
 	BSurface* GetSurface(const char* pFileName, BytePalette * pPalette = nullptr)
 		{ JMP_THIS(0x6BA140); }
+
+	// Get the cached surface or load the PCX file first.
+	BSurface* LoadSurface(const char* pFileName, int flag1 = 2, int flag2 = 0)
+	{
+		if (auto pSurface = GetSurface(pFileName, nullptr))
+			return pSurface;
+
+		if (!ForceLoadFile(pFileName, flag1, flag2))
+			return nullptr;
+
+		return GetSurface(pFileName, nullptr);
+	}
 
 	// Draws a PCX file
 	bool BlitToSurface(RectangleStruct *BoundingRect, DSurface *TargetSurface, BSurface *PCXSurface, WORD TransparentColor = DefaultTransparentColor)
