@@ -218,6 +218,9 @@ public:
 	static void SendStatisticsPacket()
 	{ JMP_STD(0x6C6F50); }
 
+	static void DestroyVectors()
+	{ JMP_STD(0x534450); }
+
 	static bool __fastcall IsMoviePlaying()
 	{ JMP_STD(0x5C0980); }
 
