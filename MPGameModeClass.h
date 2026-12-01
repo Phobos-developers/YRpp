@@ -20,6 +20,7 @@ NOTE:
 //forward declarations
 class HouseClass;
 class CCINIClass;
+class CoopCampaignProgress;
 
 // these things are fugly, feel free to rewrite if possible
 
@@ -75,7 +76,7 @@ public:
 	virtual bool vt_entry_04()
 		{ return 0; }
 
-	virtual bool vt_entry_08()
+	virtual bool IsCooperative()
 		{ return 0; }
 
 	virtual bool vt_entry_0C(DWORD dwUnk)
@@ -191,16 +192,16 @@ public:
 	virtual void vt_entry_9C()
 		{ }
 
-	virtual void vt_entry_A0(DWORD dwUnk)
+	virtual void PrepareGameResult(bool playerWon)
 		{ }
 
-	virtual void vt_entry_A4(DWORD dwUnk)
+	virtual void OnGameResult(bool won)
 		{ }
 
-	virtual bool vt_entry_A8()
+	virtual bool OnMatchEnd()
 		{ return 0; }
 
-	virtual void vt_entry_AC()
+	virtual void SetupRematch()
 		{ }
 
 	virtual void vt_entry_B0()
@@ -443,4 +444,10 @@ protected:
 		: MPGameModeClass(noinit_t())
 	{ }
 	//FACTORY(0x7EEEA4);
+};
+
+class NOVTABLE MPCooperative : public MPGameModeClass
+{
+public:
+	CoopCampaignProgress* CampaignProgress;
 };
