@@ -7,7 +7,11 @@
 class NOVTABLE CoopCampaignTypeClass
 {
 public:
-	struct MapEntry;
+	struct MapEntry
+	{
+		char ScenarioName[0x104];
+		char AlternateScenarioNames[2][0x104];
+	};
 	using CampaignSideList = DynamicVectorClass<DynamicVectorClass<char*>*>;
 
 	//===========================================================================
