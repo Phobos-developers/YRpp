@@ -54,6 +54,7 @@ public:
 
 	DEFINE_REFERENCE(bool, IsActive, 0xA8E9A0u)
 	DEFINE_REFERENCE(bool, IsFocused, 0xA8ED80u)
+	DEFINE_REFERENCE(bool, SpeedControl, 0xA8EDDCu)
 	DEFINE_REFERENCE(int, SpecialDialog, 0xA8EDA0u)
 	DEFINE_REFERENCE(bool, PCXInitialized, 0xAC48D4)
 
