@@ -53,6 +53,9 @@ namespace GameStrings
 	GAMEMD_STRING(Waypoints      , 0x82DB0Cu);
 	GAMEMD_STRING(VariableNames  , 0x83D824u);
 
+	// ini keys names
+	GAMEMD_STRING(Briefing       , 0x839718u);
+
 	// EVA entry names
 	GAMEMD_STRING(EVA_StructureSold      , 0x819030u);
 	GAMEMD_STRING(EVA_InsufficientFunds  , 0x819044u);
