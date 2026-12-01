@@ -9,7 +9,7 @@
   <!-- Header files -->
   <ItemGroup>
     <!-- Blitters -->
-	<ClInclude Include="$(YRppDir)\Blitters\BlitPlain.h" />
+    <ClInclude Include="$(YRppDir)\Blitters\BlitPlain.h" />
     <ClInclude Include="$(YRppDir)\Blitters\BlitPlainXlat.h" />
     <ClInclude Include="$(YRppDir)\Blitters\BlitPlainXlatAlpha.h" />
     <ClInclude Include="$(YRppDir)\Blitters\BlitPlainXlatZRead.h" />
@@ -166,6 +166,9 @@
     <ClInclude Include="$(YRppDir)\ControlClass.h" />
     <ClInclude Include="$(YRppDir)\Conversions.h" />
     <ClInclude Include="$(YRppDir)\ConvertClass.h" />
+    <ClInclude Include="$(YRppDir)\CoopCampaignClass.h" />
+    <ClInclude Include="$(YRppDir)\CoopCampaignProgress.h" />
+    <ClInclude Include="$(YRppDir)\CoopCampaignTypeClass.h" />
     <ClInclude Include="$(YRppDir)\CopyProtection.h" />
     <ClInclude Include="$(YRppDir)\CRC.h" />
     <ClInclude Include="$(YRppDir)\CRT.h" />
