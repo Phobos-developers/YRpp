@@ -6,6 +6,8 @@
 #include <CCINIClass.h>
 #include <CoopCampaignTypeClass.h>
 
+#include <cstring>
+
 class NOVTABLE CoopCampaignClass
 {
 public:
@@ -40,6 +42,33 @@ public:
 	// Writes the campaign entry that contains the named scenario if found.
 	bool FindScenario(const char* pScenarioName, CoopCampaignTypeClass** ppCampaign)
 		{ JMP_THIS(0x49E400); }
+
+	// Matches the full scenario name case-insensitively.
+	// The game's FindScenario compares only the prefix up to the length of the registered name.
+	bool FindScenarioExact(const char* pScenarioName, CoopCampaignTypeClass** ppCampaign)
+	{
+		int campaignCount = 0;
+		if (!this->GetCampaignCount(&campaignCount) || !this->Campaigns)
+			return false;
+
+		for (int campaignIndex = 0; campaignIndex < campaignCount; ++campaignIndex)
+		{
+			auto pCampaign = &this->Campaigns[campaignIndex];
+			if (!pCampaign->Maps)
+				continue;
+
+			for (int mapIndex = 0; mapIndex < pCampaign->MapCount; ++mapIndex)
+			{
+				if (_stricmp(pScenarioName, pCampaign->Maps[mapIndex].ScenarioName) == 0)
+				{
+					*ppCampaign = pCampaign;
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
 
 	// Reads the campaign definitions from CoopCampMD.ini.
 	void LoadCampaignDefinitions()
