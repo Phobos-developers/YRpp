@@ -189,6 +189,9 @@ public:
 		}
 	}
 
+	static void ReloadUIResources()
+	{ JMP_STD(0x72DFB0); }
+
 	static void __fastcall DrawRadialIndicator(bool drawLine, bool adjustColor, const CoordStruct pCoord, ColorStruct color, float lineMultiplier, bool unknown1, bool unknown2)
 	{ JMP_STD(0x456980); }
 
