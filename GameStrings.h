@@ -86,6 +86,8 @@ namespace GameStrings
 	GAMEMD_STRING(TXT_MONEY_FORMAT_2      , 0x83FA9C);
 	GAMEMD_STRING(GUI_BLANK               , 0x81B4AC);
 	GAMEMD_STRING(GUI_DEBUG               , 0x827AF8);
+	GAMEMD_STRING(GUI_RESTART             , 0x8240E4);
+	GAMEMD_STRING(GUI_LEAVE               , 0x8240F0);
 	GAMEMD_STRING(TXT_COMPUTER            , 0x824FC8);
 	GAMEMD_STRING(GUI_AIHard              , 0x831C4C);
 	GAMEMD_STRING(GUI_AINormal            , 0x831C58);
