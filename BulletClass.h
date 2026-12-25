@@ -109,7 +109,6 @@ public:
 	}
 
 	//Constructor
-protected:
 	BulletClass() noexcept
 		: BulletClass(noinit_t())
 	{ JMP_THIS(0x466380); }
@@ -127,21 +126,21 @@ public:
 
 	BulletTypeClass* Type;
 	TechnoClass* Owner;
-	bool unknown_B4;
+	bool IsInaccurate;
 	BulletData Data;
 	bool Bright;
 	DWORD unknown_E4;
 	BulletVelocity Velocity;
-	DWORD unknown_100;
+	int BounceCount;
 	bool unknown_104;
 	bool CourseLock;
 	int CourseLockCounter;
 	AbstractClass* Target;
 	int Speed;
 	int InheritedColor;
-	DWORD unknown_118;
+	int ClosureSamples;
 	DWORD unknown_11C;
-	double unknown_120;
+	double SmoothedClosure;
 	WarheadTypeClass* WH;
 	byte AnimFrame;
 	byte AnimRateCounter;
