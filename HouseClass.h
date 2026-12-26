@@ -792,7 +792,7 @@ public:
 	void SellWall(CellStruct& cell, bool skipSound)
 		{ JMP_THIS(0x4FCE80); }
 
-	bool IsRadarVisibledWith(int idxHouse) const
+	bool IsRadarVisibleTo(int idxHouse) const
 	{
 		if (idxHouse == this->ArrayIndex)
 			return true;
@@ -803,7 +803,7 @@ public:
 		return ((1 << idxHouse) & this->RadarVisibleTo.data) != 0;
 	}
 
-	bool IsRadarVisibledWith(HouseClass* pHouse) const
+	bool IsRadarVisibleTo(HouseClass* pHouse) const
 	{
 		if (this == pHouse)
 			return true;
