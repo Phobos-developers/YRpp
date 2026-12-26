@@ -5,12 +5,34 @@
 #pragma once
 
 #include <ArrayClasses.h>
-#include <GeneralStructures.h>
+#include <GeneralDefinitions.h>
 #include <HashTable.h>
 
 #include <Helpers/CompileTime.h>
 
+class ColorScheme;
 class LightConvertClass;
+
+struct HashString
+{
+	char Name[256];
+
+	bool operator==(const HashString& other) const { return strcmp(Name, other.Name) == 0; }
+};
+
+struct SchemeNode
+{
+	char Name[256];
+	DynamicVectorClass<ColorScheme*>* Schemes;
+};
+
+struct SchemeLibrary
+{
+	TheaterType Theater;
+	DynamicVectorClass<char*>* ColorNames;
+	DynamicVectorClass<HSVClass>* BaseColors;
+	HashTable<HashString, SchemeNode*>* Palettes;
+};
 
 class ColorScheme
 {
@@ -32,6 +54,7 @@ public:
 
 	//global array
 	DEFINE_REFERENCE(DynamicVectorClass<ColorScheme*>, Array, 0xB054D0u)
+	DEFINE_REFERENCE(SchemeLibrary*, Library, 0xAC48F0u)
 
 	// Player color scheme slot index to color scheme index lookup table.
 	DEFINE_ARRAY_REFERENCE(byte, [9u], PlayerColorToColorSchemeLUT, 0x83ED14u)
@@ -55,13 +78,13 @@ public:
 		return -1;
 	}
 
-	static ColorScheme * __fastcall FindByName(const char* pID, const ColorStruct &BaseColor, const BytePalette &Pal1, const BytePalette &Pal2, int ShadeCount)
-		{ JMP_THIS(0x68C9C0); }
+	static int __fastcall FindByName(const char* pID, const HSVClass &BaseColor, const BytePalette &Pal1, const BytePalette &Pal2, int ShadeCount)
+		{ JMP_STD(0x68C9C0); }
 
 	static int __fastcall GetNumberOfSchemes()
 		{ JMP_STD(0x626C60); }
 
-	static DynamicVectorClass<ColorScheme*>* __fastcall GeneratePalette(char* name)
+	static DynamicVectorClass<ColorScheme*>* __fastcall GeneratePalette(const char* name)
 		{ JMP_STD(0x6263D0); }
 
 	// Game uses a hash table to store color scheme vectors for extra palettes, this table can be iterated by calling this function.
@@ -69,11 +92,14 @@ public:
 		{ JMP_STD(0x626690); }
 
 	//Constructor, Destructor
-	ColorScheme(const char* pID, const ColorStruct &BaseColor, const BytePalette &Pal1, const BytePalette &Pal2, int ShadeCount, bool AddToArray)
+	ColorScheme(const char* pID, const HSVClass &BaseColor, const BytePalette &Pal1, const BytePalette &Pal2, int ShadeCount, bool AddToArray)
 		{ JMP_THIS(0x68C710); }
 
 	~ColorScheme()
 		{ JMP_THIS(0x68C8D0); }
+
+	void BuildLightConverters(const BytePalette& base, const BytePalette& screenPalette, int r = 1000, int g = 1000, int b = 1000)
+		{ JMP_THIS(0x68C860); }
 
 	//===========================================================================
 	//===== Properties ==========================================================
@@ -81,26 +107,20 @@ public:
 
 public:
 
-	int                ArrayIndex; // this is off by one (always one higher than the actual index). that's because consistency and reason suck.
-
-	BytePalette Colors;
-
+	int                ArrayIndex; // 1-based index into ColorScheme::Array
+	BytePalette        Colors;
 	char*              ID;
-	ColorStruct BaseColor;
-	LightConvertClass* LightConvert;	//??? remap - indices #16-#31 are changed to mathefuckikally derived shades of BaseColor, think unittem.pal
-	int   ShadeCount;
-	PROTECTED_PROPERTY(BYTE,     unknown_314[0x1C]);
-	int   MainShadeIndex;
-	PROTECTED_PROPERTY(BYTE,     unknown_334[0x8]);
-};
-
-struct HashString
-{
-	char Name[256];
-};
-
-struct SchemeNode
-{
-	char Name[256];
-	DynamicVectorClass<ColorScheme*>* Schemes;
+	HSVClass           BaseColor;
+	LightConvertClass* LightConvert;
+	int                ShadeCount;
+	int                Color;
+	int                BrightColor;
+	int                Shadow;
+	int                Background;
+	int                Corners;
+	int                Highlight;
+	int                Box;
+	int                Bright;
+	int                Underline;
+	int                Bar;
 };

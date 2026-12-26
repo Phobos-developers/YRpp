@@ -6,11 +6,25 @@
 
 #include <AbstractClass.h>
 
+class LightConvertClass;
+
 class NOVTABLE LightSourceClass : public AbstractClass
 {
 public:
 	static const AbstractType AbsID = AbstractType::LightSource;
 	DEFINE_REFERENCE(DynamicVectorClass<LightSourceClass*>, Array, 0xABCA10)
+
+	struct PendingCellClass
+	{
+		LightConvertClass* Drawer;
+		int TileLightScale;
+		WORD LocalAmbient;
+		WORD ObjectBrightness;
+		WORD TileBrightness;
+		WORD BridgeBrightness;
+		CellStruct Coords;
+	};
+	DEFINE_REFERENCE(DynamicVectorClass<PendingCellClass*>, PendingCells, 0xABCA40u)
 	//IPersist
 	virtual HRESULT __stdcall GetClassID(CLSID* pClassID) R0;
 
@@ -35,7 +49,7 @@ public:
 	void ChangeLevels(int nIntensity, TintStruct Tint, char mode)
 		{ JMP_THIS(0x554AA0); }
 
-	static void __fastcall UpdateLightConverts(int value)
+	static void __fastcall UpdateLightConverts(int budgetMs, bool force = false)
 		{ JMP_STD(0x554D50); }
 
 	//Constructor

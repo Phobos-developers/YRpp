@@ -20,8 +20,7 @@ public:
 	int field_0;
 	LoadProgressManager *LoadManager;
 	double PlayerProgresses[8];
-	int MainProgress;
-	int field_4C;
+	double MainProgress;
 	void *PlayerStartSpot; // bah, I have multiple definitions of this in my IDB, can't be bothered to fix it now
 	SHPStruct *someSHP;
 	char field_58;

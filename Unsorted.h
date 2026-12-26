@@ -54,6 +54,7 @@ public:
 
 	DEFINE_REFERENCE(bool, IsActive, 0xA8E9A0u)
 	DEFINE_REFERENCE(bool, IsFocused, 0xA8ED80u)
+	DEFINE_REFERENCE(bool, SpeedControl, 0xA8EDDCu)
 	DEFINE_REFERENCE(int, SpecialDialog, 0xA8EDA0u)
 	DEFINE_REFERENCE(bool, PCXInitialized, 0xAC48D4)
 
@@ -188,6 +189,9 @@ public:
 		}
 	}
 
+	static void ReloadUIResources()
+	{ JMP_STD(0x72DFB0); }
+
 	static void __fastcall DrawRadialIndicator(bool drawLine, bool adjustColor, const CoordStruct pCoord, ColorStruct color, float lineMultiplier, bool unknown1, bool unknown2)
 	{ JMP_STD(0x456980); }
 
@@ -217,6 +221,9 @@ public:
 
 	static void SendStatisticsPacket()
 	{ JMP_STD(0x6C6F50); }
+
+	static void DestroyVectors()
+	{ JMP_STD(0x534450); }
 
 	static bool __fastcall IsMoviePlaying()
 	{ JMP_STD(0x5C0980); }
@@ -627,14 +634,12 @@ struct MovieUnlockableInfo
 
 namespace Unsorted
 {
-	// if != 0, EVA_SWxxxActivated is skipped
-	DEFINE_REFERENCE(int, MuteSWLaunches, 0xA8B538)
-
 	// skip unit selection and move command voices?
 	DEFINE_REFERENCE(bool, MoveFeedback, 0x822CF2)
 
 	DEFINE_REFERENCE(byte, ArmageddonMode, 0xA8ED6B)
-	DEFINE_REFERENCE(DynamicVectorClass<ObjectClass*>, ObjectsInLayers, 0x8A0360)
+	// NOTE: ObjectsInLayers@0x8A0360 is LayerClass[5] (stride 0x18), declared in MapClass.h as MapClass::ObjectsInLayers.
+	// A narrower single-vector view used to live here; removed to avoid a second source of truth.
 
 	// checkbox states, afaik
 	DEFINE_REFERENCE(byte, Bases, 0xA8B258)

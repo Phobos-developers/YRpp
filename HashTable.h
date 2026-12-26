@@ -5,6 +5,8 @@ struct HashObject
 {
 	key_type Key;
 	value_type Value;
+
+	bool operator==(const HashObject&) const = default;
 };
 
 template<typename key_type, typename value_type>

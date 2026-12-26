@@ -11,6 +11,13 @@ class Surface;
 class NOVTABLE GScreenClass : public IGameMap
 {
 public:
+	enum class RedrawMode : int
+	{
+		Dirty = 0,
+		Tactical = 1,
+		All = 2,
+	};
+
 	//Static
 	DEFINE_REFERENCE(GScreenClass, Instance, 0x87F7E8u)
 
@@ -37,10 +44,10 @@ public:
 	virtual bool SetButtons(GadgetClass* pGadget) R0;
 	virtual bool AddButton(GadgetClass* pGadget) R0;
 	virtual bool RemoveButton(GadgetClass* pGadget) R0;
-	virtual void MarkNeedsRedraw(int dwUnk) RX;
+	virtual void MarkNeedsRedraw(RedrawMode mode = RedrawMode::Dirty) RX;
 	virtual void DrawOnTop() RX;
 	virtual void Draw(DWORD dwUnk) RX;
-	virtual void vt_entry_44() RX;
+	virtual void PresentFrame() RX;
 	virtual bool SetCursor(MouseCursorType idxCursor, bool miniMap) = 0;
 	virtual bool UpdateCursor(MouseCursorType idxCursor, bool miniMap) = 0;
 	virtual bool RestoreCursor() = 0;
@@ -61,5 +68,5 @@ protected:
 public:
 	int ScreenShakeX;
 	int ScreenShakeY;
-	int Bitfield;	//default is 2
+	RedrawMode RedrawFlags;	// default is RedrawMode::All (2)
 };

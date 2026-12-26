@@ -5,6 +5,13 @@
 #include <TargetClass.h>
 #include <Unsorted.h>
 
+enum class PlanningOrderState : unsigned char
+{
+	None = 0, // Ordinary order.
+	Adding = 1, // Add an order to the planned route.
+	Executing = 2 // Execute an order already stored in the route.
+};
+
 #pragma pack(push, 1)
 class EventClass
 {
@@ -186,7 +193,7 @@ public:
 			TargetClass Target;
 			TargetClass Destination;
 			TargetClass Follow;
-			bool IsPlanningEvent;
+			PlanningOrderState PlanningState;
 		} MegaMission;
 
 		struct MEGAMISSION_F
@@ -345,7 +352,12 @@ public:
 
 		struct ADDPLAYER
 		{
-			void* unknownPointer;
+			// Local buffer allocated and filled by the network decoder.
+			void* Data;
+			unsigned int DataSize; // Buffer length in bytes.
+			// Compressed packets carry DataSize followed by the buffer bytes.
+			// Uncompressed packets append the bytes after the full EventClass.
+			// The receiver replaces Data with its own allocation in both formats.
 		} AddPlayer;
 
 		struct TIMING

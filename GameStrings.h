@@ -53,6 +53,9 @@ namespace GameStrings
 	GAMEMD_STRING(Waypoints      , 0x82DB0Cu);
 	GAMEMD_STRING(VariableNames  , 0x83D824u);
 
+	// ini keys names
+	GAMEMD_STRING(Briefing       , 0x839718u);
+
 	// EVA entry names
 	GAMEMD_STRING(EVA_StructureSold      , 0x819030u);
 	GAMEMD_STRING(EVA_InsufficientFunds  , 0x819044u);
@@ -81,7 +84,10 @@ namespace GameStrings
 	GAMEMD_STRING(TXT_POWER_DRAIN2        , 0x843164);
 	GAMEMD_STRING(TXT_MONEY_FORMAT_1      , 0x83FAB0);
 	GAMEMD_STRING(TXT_MONEY_FORMAT_2      , 0x83FA9C);
+	GAMEMD_STRING(GUI_BLANK               , 0x81B4AC);
 	GAMEMD_STRING(GUI_DEBUG               , 0x827AF8);
+	GAMEMD_STRING(GUI_RESTART             , 0x8240E4);
+	GAMEMD_STRING(GUI_LEAVE               , 0x8240F0);
 	GAMEMD_STRING(TXT_COMPUTER            , 0x824FC8);
 	GAMEMD_STRING(GUI_AIHard              , 0x831C4C);
 	GAMEMD_STRING(GUI_AINormal            , 0x831C58);

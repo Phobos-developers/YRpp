@@ -38,7 +38,12 @@ struct TabDataClass
 	bool ValueChanged;
 	PROTECTED_PROPERTY(BYTE, align_B);
 	int ValueDelta;
+
+	TabDataClass()
+		{ JMP_THIS(0x4A2350); }
 };
+
+static_assert(sizeof(TabDataClass) == 0x10);
 
 class TabClass : public SidebarClass, public INoticeSink
 {
@@ -55,22 +60,25 @@ public:
 	PROTECTED_PROPERTY(BYTE, padding_5547);
 };
 
+static_assert(sizeof(TabClass) == 0x5548);
+
 class ScrollClass : public TabClass
 {
 public:
 	//Static
 	DEFINE_REFERENCE(ScrollClass, Instance, 0x87F7E8u)
 
-	DWORD unknown_int_5548;
-	BYTE unknown_byte_554C;
+	int Inertia; // 0x5548
+	bool IsCoastScrollAllowed; // 0x554C
 	PROTECTED_PROPERTY(BYTE, align_554D[3]);
-	DWORD unknown_int_5550;
-	DWORD unknown_int_5554;
-	BYTE unknown_byte_5548;
-	BYTE unknown_byte_5549;
-	BYTE unknown_byte_554A;
-	PROTECTED_PROPERTY(BYTE, padding_554B);
+	Point2D RightPressPoint; // 0x5550
+	bool IsDragOperation; // 0x5558
+	bool EdgeScrollAllowed; // 0x5559
+	bool IsMouseDown; // 0x555A
+	PROTECTED_PROPERTY(BYTE, padding_555B);
 };
+
+static_assert(sizeof(ScrollClass) == 0x555C);
 
 class NOVTABLE MouseClass : public ScrollClass
 {
@@ -91,8 +99,10 @@ public:
 	virtual MouseCursorType GetLastMouseCursor() override RT(MouseCursorType);
 
 	bool MouseCursorIsMini;
-	PROTECTED_PROPERTY(BYTE, unknown_byte_5559[3]);
+	PROTECTED_PROPERTY(BYTE, padding_555D[3]);
 	MouseCursorType MouseCursorIndex;
 	MouseCursorType MouseCursorLastIndex;
 	int MouseCursorCurrentFrame;
 };
+
+static_assert(sizeof(MouseClass) == 0x556C);

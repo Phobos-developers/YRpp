@@ -100,6 +100,13 @@ public:
 };
 #pragma pack(pop)
 
+inline HSVClass::operator RGBClass() const
+{
+	RGBClass result;
+	this->ToRGB(result);
+	return result;
+}
+
 struct DirtyAreaStruct
 {
 	RectangleStruct Rect;
