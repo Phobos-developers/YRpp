@@ -10,8 +10,29 @@
 
 #include <Helpers/CompileTime.h>
 
+class ColorScheme;
 class LightConvertClass;
-struct HSVClass;
+
+struct HashString
+{
+	char Name[256];
+
+	bool operator==(const HashString& other) const { return strcmp(Name, other.Name) == 0; }
+};
+
+struct SchemeNode
+{
+	char Name[256];
+	DynamicVectorClass<ColorScheme*>* Schemes;
+};
+
+struct SchemeLibrary
+{
+	TheaterType Theater;
+	DynamicVectorClass<char*>* ColorNames;
+	DynamicVectorClass<HSVClass>* BaseColors;
+	HashTable<HashString, SchemeNode*>* Palettes;
+};
 
 class ColorScheme
 {
@@ -33,6 +54,7 @@ public:
 
 	//global array
 	DEFINE_REFERENCE(DynamicVectorClass<ColorScheme*>, Array, 0xB054D0u)
+	DEFINE_REFERENCE(SchemeLibrary*, Library, 0xAC48F0u)
 
 	// Player color scheme slot index to color scheme index lookup table.
 	DEFINE_ARRAY_REFERENCE(byte, [9u], PlayerColorToColorSchemeLUT, 0x83ED14u)
@@ -76,44 +98,29 @@ public:
 	~ColorScheme()
 		{ JMP_THIS(0x68C8D0); }
 
+	void BuildLightConverters(const BytePalette& base, const BytePalette& screenPalette, int r = 1000, int g = 1000, int b = 1000)
+		{ JMP_THIS(0x68C860); }
+
 	//===========================================================================
 	//===== Properties ==========================================================
 	//===========================================================================
 
 public:
 
-	int                ArrayIndex; // this is off by one (always one higher than the actual index). that's because consistency and reason suck.
-
-	BytePalette Colors;
-
+	int                ArrayIndex; // 1-based index into ColorScheme::Array
+	BytePalette        Colors;
 	char*              ID;
-	ColorStruct BaseColor;
-	LightConvertClass* LightConvert;	//??? remap - indices #16-#31 are changed to mathefuckikally derived shades of BaseColor, think unittem.pal
-	int   ShadeCount;
-	PROTECTED_PROPERTY(BYTE,     unknown_314[0x1C]);
-	int   MainShadeIndex;
-	PROTECTED_PROPERTY(BYTE,     unknown_334[0x8]);
-};
-
-struct HashString
-{
-	char Name[256];
-
-	bool operator==(const HashString& other) const { return strcmp(Name, other.Name) == 0; }
-};
-
-struct SchemeNode
-{
-	char Name[256];
-	DynamicVectorClass<ColorScheme*>* Schemes;
-};
-
-struct SchemeLibrary
-{
-	DEFINE_REFERENCE(SchemeLibrary*, Instance, 0xAC48F0u)
-
-	TheaterType Theater;
-	DynamicVectorClass<char*>* ColorNames;
-	DynamicVectorClass<HSVClass>* BaseColors;
-	HashTable<HashString, SchemeNode*>* Palettes;
+	HSVClass           BaseColor;
+	LightConvertClass* LightConvert;
+	int                ShadeCount;
+	int                Color;
+	int                BrightColor;
+	int                Shadow;
+	int                Background;
+	int                Corners;
+	int                Highlight;
+	int                Box;
+	int                Bright;
+	int                Underline;
+	int                Bar;
 };

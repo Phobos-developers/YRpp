@@ -61,6 +61,28 @@ struct ColorStruct
 	BYTE R, G, B;
 };
 
+class RGBClass;
+
+struct HSVClass
+{
+	BYTE H;
+	BYTE S;
+	BYTE V;
+
+	operator ColorStruct() const
+	{
+		ColorStruct result;
+		this->ToColorStruct(result);
+		return result;
+	}
+
+	inline operator RGBClass() const;
+
+private:
+	ColorStruct* ToColorStruct(ColorStruct& result) const { JMP_THIS(0x517440); }
+	RGBClass* ToRGB(RGBClass& result) const { JMP_THIS(0x517440); }
+};
+
 struct BytePalette {
 	ColorStruct Entries[256];
 

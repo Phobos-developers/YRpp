@@ -366,7 +366,7 @@ public:
 		{ JMP_THIS(0x484180); }
 
 	void InitLightConvert(LightConvertClass* pDrawer = nullptr, int nIntensity = 0x10000,
-		int nAmbient = 0, int Red1 = 1000, int Green1 = 1000, int Blue1 = 1000)
+		int nAmbient = 0, int nBrightness = 1000, int nTileBrightness = 1000, int nBridgeBrightness = 1000)
 		{ JMP_THIS(0x483E30); }
 
 	void DrawOverlay(const Point2D& Location, const RectangleStruct& Bound)
