@@ -792,6 +792,28 @@ public:
 	void SellWall(CellStruct& cell, bool skipSound)
 		{ JMP_THIS(0x4FCE80); }
 
+	bool IsRadarVisibledWith(int idxHouse) const
+	{
+		if (idxHouse == this->ArrayIndex)
+			return true;
+
+		if (idxHouse == -1)
+			return false;
+
+		return ((1 << idxHouse) & this->RadarVisibleTo.data) != 0;
+	}
+
+	bool IsRadarVisibledWith(HouseClass* pHouse) const
+	{
+		if (this == pHouse)
+			return true;
+
+		if (!pHouse)
+			return false;
+
+		return ((1 << pHouse->ArrayIndex) & this->RadarVisibleTo.data) != 0;
+	}
+
 	//Constructor
 	HouseClass(HouseTypeClass* pCountry) noexcept
 		: HouseClass(noinit_t())
