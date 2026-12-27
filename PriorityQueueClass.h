@@ -11,8 +11,8 @@ public:
 		Capacity = capacity;
 		Nodes = (T**)YRMemory::Allocate(sizeof(T*) * (Capacity + 1));
 		Count = 0;
-		LMost = (T*)nullptr;
-		RMost = (T*)0xFFFFFFFF;
+		LMost = (T*)0xFFFFFFFF;
+		RMost = (T*)nullptr;
 
 		ClearAll();
 	}
@@ -26,6 +26,7 @@ public:
 	void Clear()
 	{
 		memset(Nodes, 0, sizeof(T*) * (Count + 1));
+		Count = 0;
 	}
 
 	T* Top()
@@ -131,21 +132,14 @@ public:
 	T* RMost;
 };
 
-struct PriorityQueueClassNode
+// 8-byte cell priority queue node used by TiberiumClass, VeinholeMonsterClass, and MapGeneratorClass.
+struct CellNode
 {
-	static int __fastcall SurfaceDataCount() JMP_STD(0x42B1F0);
-	static int __fastcall ToSurfaceIndex(const CellStruct& mapCoord) JMP_STD(0x42B1C0);
-
-	int ToSurfaceIndex()
-	{
-		return ToSurfaceIndex(MapCoord);
-	}
-
 	CellStruct MapCoord;
 	float Score;
 
-	bool operator<(const PriorityQueueClassNode& another) const
+	bool operator<(const CellNode& other) const
 	{
-		return Score < another.Score;
+		return Score < other.Score;
 	}
 };

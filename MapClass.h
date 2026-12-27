@@ -39,58 +39,70 @@ struct CellLevelPassabilityStruct
 	char CellLevel;
 	unsigned short ZoneArrayIndex;
 };
+static_assert(sizeof(CellLevelPassabilityStruct) == 0x04);
 
-struct LevelAndPassabilityStruct2
+struct CellSubzoneState
 {
-	__int16 word_0[4];
-	char CellLevel;
-	char field_9;
+	short SubzoneIndices[3];
+	unsigned short ZoneIndex;
+	unsigned char Level;
+};
+static_assert(sizeof(CellSubzoneState) == 0x0A);
+
+enum class ZoneConnectionType : int
+{
+	None = -1,
+	Bridge = 0,
+	Tunnel = 1,
 };
 
-//ZoneConnectionClass - Holding zone connection info from tubes or bridges (probably used for pathfinding)
+//ZoneConnectionClass - Holding zone connection info from tubes or bridges (used for pathfinding)
 struct ZoneConnectionClass
 {
-	CellStruct	FromMapCoords;
-	CellStruct	ToMapCoords;
-	bool		unknown_bool_08;
-	CellClass*	Cell;
+	CellStruct FromMapCoords;
+	CellStruct ToMapCoords;
+	bool IsPassable;
+	ZoneConnectionType Type;
 
-	//need to define a == operator so it can be used in array classes
-	bool operator==(const ZoneConnectionClass &other) const {
+	// Retail Equals/FindItemIndex compares FromMapCoords and ToMapCoords only.
+	bool operator==(const ZoneConnectionClass& other) const
+	{
 		return (FromMapCoords == other.FromMapCoords
-			&& ToMapCoords == other.ToMapCoords
-			&& unknown_bool_08 == other.unknown_bool_08
-			&& Cell == other.Cell);
+			&& ToMapCoords == other.ToMapCoords);
 	}
 };
 
 struct SubzoneConnectionStruct
 {
-	DWORD unknown_dword_0;
-	BYTE unknown_byte_4;
+	DWORD SubzoneID;
+	BYTE IsCrossBlock;
 
-	//need to define a == operator so it can be used in array classes
-	bool operator==(const SubzoneConnectionStruct &other) const {
-		return (unknown_dword_0 == other.unknown_dword_0
-			&& unknown_byte_4 == other.unknown_byte_4);
+	// Retail Equals/FindItemIndex compares SubzoneID only.
+	bool operator==(const SubzoneConnectionStruct& other) const
+	{
+		return SubzoneID == other.SubzoneID;
 	}
 };
+static_assert(sizeof(SubzoneConnectionStruct) == 0x08);
 
 struct SubzoneTrackingStruct
 {
 public:
 	DynamicVectorClass<SubzoneConnectionStruct> SubzoneConnections;
-	WORD unknown_word_18;
-	DWORD unknown_dword_1C;
-	DWORD unknown_dword_20;
+	WORD ParentSubzoneID;
+	PROTECTED_PROPERTY(BYTE, padding_1A_1B[2]);
+	PassabilityType Passability;
+	DWORD ThreatRegion;
 
 	//need to define a == operator so it can be used in array classes
-	bool operator==(const SubzoneTrackingStruct &other) const {
-		return (unknown_word_18 != other.unknown_word_18
-			&& unknown_dword_1C == other.unknown_dword_1C
-			&& unknown_dword_20 == other.unknown_dword_20);
+	bool operator==(const SubzoneTrackingStruct& other) const
+	{
+		return (ParentSubzoneID == other.ParentSubzoneID
+			&& Passability == other.Passability
+			&& ThreatRegion == other.ThreatRegion);
 	}
 };
+static_assert(sizeof(SubzoneTrackingStruct) == 0x24);
 
 // helper class with static methods to detect projectile collisions
 class TrajectoryHelper
@@ -183,9 +195,29 @@ public:
 	DEFINE_ARRAY_REFERENCE(LayerClass, [5u], ObjectsInLayers, 0x8A0360u)
 
 	/// <summary>
-	/// Some sort of hardcoded constant lookup matrix with rows (0-8) representing CellClass Passability(Type) and columns are MovementZones, used to determine pathfinding behaviour.
+	/// Hardcoded lookup matrix with rows (0..12) representing MovementZone and columns (0..7) representing CellClass PassabilityType.
+	/// Values: 1 = Passable, 2 = Impassable, 3 = OutsideMap.
 	/// </summary>
 	DEFINE_ARRAY_REFERENCE(int, [13][8], MovementAdjustArray, 0x82A594u)
+
+	// Isometric surface cell index helpers (compiled alongside AStarClass)
+	static int __fastcall MapCellIndex(const CellStruct& mapCoord)
+		{ JMP_STD(0x42B1C0); }
+
+	static int __fastcall MapCellCount()
+		{ JMP_STD(0x42B1F0); }
+
+	int GetCellZoneIndex(const CellStruct& cell) const
+		{ JMP_THIS(0x56D3F0); }
+
+	void UnregisterSubzoneConnection(ZoneConnectionClass* pConnection)
+		{ JMP_THIS(0x584E50); }
+
+	void RegisterSubzoneConnection(ZoneConnectionClass* pConnection)
+		{ JMP_THIS(0x5851B0); }
+
+	int RegionThreat(HouseClass* pHouse, int level, int fromSubzone, int toSubzone)
+		{ JMP_THIS(0x585F40); }
 
 	static LayerClass* GetLayer(Layer lyr)
 	{
@@ -563,18 +595,16 @@ protected:
 	//===========================================================================
 
 public:
-	DWORD unknown_10;
-	HashTable<DWORD,DWORD>* unknown_pointer_14;
-	void* MovementZones [13];
-	DWORD somecount_4C;
+	bool unknown_bool_10;
+	HashTable<unsigned int, unsigned int>* ZoneHash;
+	unsigned short* MovementZoneIds[13];
+	int ZoneCount;
 	DynamicVectorClass<ZoneConnectionClass> ZoneConnections;
 	CellLevelPassabilityStruct* LevelAndPassability;
-	int ValidMapCellCount;
-	LevelAndPassabilityStruct2* LevelAndPassabilityStruct2pointer_70;
-	DWORD unknown_74;
-	DWORD unknown_78;
-	DWORD unknown_7C;
-	HashTable<DWORD, SubzoneConnectionStruct>* unknown_80[3]; // somehow connected to the 3 vectors below
+	int ZoneCellCount;
+	CellSubzoneState* CellSubzones;
+	int SubzoneTrackingEntryCount[3];
+	HashTable<DWORD, SubzoneConnectionStruct>* SubzoneHashes[3];
 	DynamicVectorClass<SubzoneTrackingStruct> SubzoneTracking[3];
 	DynamicVectorClass<CellStruct> CellStructs1;
 	RectangleStruct MapRect;

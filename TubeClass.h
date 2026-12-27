@@ -37,7 +37,8 @@ protected:
 public:
 	CellStruct EnterCell;
 	CellStruct ExitCell;
-	int ExitFace;
-	int Faces[100];
+	FacingType EnterDir;
+	FacingType Faces[100];
 	int FaceCount;
 };
+static_assert(sizeof(TubeClass) == 0x1C4);

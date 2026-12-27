@@ -111,6 +111,9 @@ public:
 	PathFinderData* FindPath(CellStruct* pReachableDestCell, CellStruct* pBuffer, int unusedInt, int unusedInt_1, int nPathDirectionsIdx, int nMode)
 		{ JMP_THIS(0x4CBBA0); }
 
+	double ThreatAvoidanceValue() const
+		{ JMP_THIS(0x4DC760); }
+
 	// Removes the first passenger and updates the Gunner.
 	FootClass* RemoveFirstPassenger()
 		{ JMP_THIS(0x4DE710); }
@@ -187,7 +190,7 @@ public:
 	TeamClass*      Team;
 	FootClass*      NextTeamMember;        //next unit in team
 	DWORD           unknown_5DC;
-	int             PathDirections[24]; // list of directions to move in next, like tube directions
+	FacingType      PathDirections[24]; // list of directions to move in next, like tube directions
 	DECLARE_PROPERTY(CDTimerClass, PathDelayTimer);
 	int             PathWaitTimes;
 	DECLARE_PROPERTY(CDTimerClass, unknown_timer_650);

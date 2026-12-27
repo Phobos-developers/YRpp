@@ -5,6 +5,7 @@
 #pragma once
 
 #include <AbstractTypeClass.h>
+#include <MapClass.h>
 #include <PriorityQueueClass.h>
 
 //forward declarations
@@ -14,12 +15,12 @@ class OverlayTypeClass;
 class TiberiumLogic
 {
 public:
-	void Construct(int nCount = PriorityQueueClassNode::SurfaceDataCount())
+	void Construct(int nCount = MapClass::MapCellCount())
 	{
-		Nodes = (PriorityQueueClassNode*)YRMemory::Allocate(sizeof(PriorityQueueClassNode) * nCount);
+		Nodes = (CellNode*)YRMemory::Allocate(sizeof(CellNode) * nCount);
 		CellIndexesWithTiberium = (bool*)YRMemory::Allocate(sizeof(bool) * nCount);
 
-		Queue = GameCreate<PriorityQueueClass<PriorityQueueClassNode>>(nCount);
+		Queue = GameCreate<PriorityQueueClass<CellNode>>(nCount);
 	}
 
 	void Destruct()
@@ -41,9 +42,9 @@ public:
 	}
 
 	int Count;
-	PriorityQueueClass<PriorityQueueClassNode>* Queue;
+	PriorityQueueClass<CellNode>* Queue;
 	bool* CellIndexesWithTiberium;
-	PriorityQueueClassNode* Nodes;
+	CellNode* Nodes;
 	CDTimerClass Timer;
 };
 
@@ -77,6 +78,12 @@ public:
 
 	void RegisterForSpread(CellStruct* cell)
 		{ JMP_THIS(0x722AF0); }
+
+	void ReindexSpread()
+		{ JMP_THIS(0x7228B0); }
+
+	void ReindexGrowth()
+		{ JMP_THIS(0x7233A0); }
 
 	//Static helpers
 

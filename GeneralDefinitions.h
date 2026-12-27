@@ -756,7 +756,7 @@ enum class PassabilityType : DWORD
 	OutsideMap = 7
 };
 
-enum class FacingType : char
+enum class FacingType : int
 {
 	North = 0,
 	NorthEast = 1,

@@ -12,10 +12,10 @@ public:
 	//74DFAF
 	void Construct(int nCount = RulesClass::Instance->MaxVeinholeGrowth)
 	{
-		Nodes = (PriorityQueueClassNode*)YRMemory::Allocate(sizeof(PriorityQueueClassNode) * nCount);
+		Nodes = (CellNode*)YRMemory::Allocate(sizeof(CellNode) * nCount);
 		CellIndexesWithVeins = (bool*)YRMemory::Allocate(sizeof(bool) * nCount);
 		CRT::_memset(CellIndexesWithVeins, 0, sizeof(bool) * nCount); //0x7D75E0 reserve ?
-		Queue = GameCreate<PriorityQueueClass<PriorityQueueClassNode>>(nCount);
+		Queue = GameCreate<PriorityQueueClass<CellNode>>(nCount);
 	}
 
 	//74E8A0 Delete SpreadData
@@ -43,8 +43,8 @@ public:
 	}
 
 	int NextFreeNodeIndex;
-	PriorityQueueClass<PriorityQueueClassNode>* Queue;
-	PriorityQueueClassNode* Nodes;
+	PriorityQueueClass<CellNode>* Queue;
+	CellNode* Nodes;
 	CDTimerClass VeinTimer;
 	bool* CellIndexesWithVeins;
 };
