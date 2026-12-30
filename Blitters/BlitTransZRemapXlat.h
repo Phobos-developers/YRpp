@@ -5,9 +5,9 @@
 DEFINE_BLITTER(BlitTransZRemapXlat)
 {
 public:
-	inline explicit BlitTransZRemapXlat(byte* remap, T* data) noexcept
+	inline explicit BlitTransZRemapXlat(byte** remap, T* data) noexcept
 	{
-		Remap = &remap;
+		Remap = remap;
 		PaletteData = data;
 	}
 
@@ -23,7 +23,7 @@ public:
 		while (len--)
 		{
 			if (byte idx = *src++)
-				*dest = PaletteData[*Remap[idx]];
+				*dest = PaletteData[(*Remap)[idx]];
 			++dest;
 		}
 	}
@@ -33,17 +33,17 @@ public:
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp)
+	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl) override final
 	{
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp, WORD tint)
+	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, WORD tint) override final
 	{
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-private:
+public:
 	byte** Remap;
 	T* PaletteData;
 };

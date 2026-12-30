@@ -5,9 +5,9 @@
 DEFINE_BLITTER(BlitTransZRemapXlatZRead)
 {
 public:
-	inline explicit BlitTransZRemapXlatZRead(byte* remap, T* data) noexcept
+	inline explicit BlitTransZRemapXlatZRead(byte** remap, T* data) noexcept
 	{
-		Remap = &remap;
+		Remap = remap;
 		PaletteData = data;
 	}
 
@@ -22,13 +22,12 @@ public:
 
 		while (len--)
 		{
+			byte idx = *src++;
 			WORD zbufv = *zbuf++;
-			if (zval < zbufv)
+			if (idx && zval < zbufv)
 			{
-				if (byte idx = *src++)
-					*dest = PaletteData[idx];
+				*dest = PaletteData[(*Remap)[idx]];
 			}
-			++src;
 			++dest;
 
 			ZBuffer::Instance->AdjustPointer(zbuf);
@@ -40,17 +39,17 @@ public:
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp)
+	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl) override final
 	{
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp, WORD tint)
+	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, WORD tint) override final
 	{
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-private:
+public:
 	byte** Remap;
 	T* PaletteData;
 };

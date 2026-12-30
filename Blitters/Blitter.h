@@ -14,14 +14,13 @@ public:
 	virtual ~Blitter() = default;
 	virtual void Blit_Copy(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp) = 0;
 	virtual void Blit_Copy_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp, WORD tint) = 0;
-	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp) = 0;
-	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp, WORD tint) = 0;
+	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl) = 0;
+	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, WORD tint) = 0;
 
-protected:
 	inline static WORD* Lookup_Alpha_Remapper(int alvl, AlphaLightingRemapClass* remapper)
 	{
 		// convert alvl from [0, 2000] into [0, 254]
-		int level = std::min(254, 261* std::max(0, alvl) >> 11);
+		int level = std::min(254, 261 * std::max(0, alvl) >> 11);
 		return remapper->Table[level];
 	}
 };
@@ -34,16 +33,16 @@ public:
 	virtual void Blit_Copy(void* dst, byte* src, int len, int line, int zbase, WORD* zbuf, WORD* abuf, int alvl, int warp, byte* zadjust) = 0;
 	virtual void Blit_Copy_Tinted(void* dst, byte* src, int len, int line, int zbase, WORD* zbuf, WORD* abuf, int alvl, int warp, byte* zadjust, WORD tint) = 0;
 
-protected:
 	inline static WORD* Lookup_Alpha_Remapper(int alvl, AlphaLightingRemapClass* remapper)
 	{
 		// convert alvl from [0, 2000] into [0, 254]
-		int level = std::min(254, 261* std::max(0, alvl) >> 11);
+		int level = std::min(254, 261 * std::max(0, alvl) >> 11);
 		return remapper->Table[level];
 	}
 
+protected:
 	template<bool UseZBuffer, bool UseABuffer, typename T>
-	inline static void Process_Pre_Lines(T*& dest, byte*& src, int& len, const int& line, WORD* zbuf, WORD* abuf)
+	inline static void Process_Pre_Lines(T*& dest, byte*& src, int& len, const int& line, WORD*& zbuf, WORD*& abuf)
 	{
 		if (line > 0)
 		{
@@ -84,9 +83,9 @@ protected:
 			if (byte srcv = *src++)
 			{
 				if constexpr (UseZBuffer && UseABuffer)
-					f(*dest, srcv, zbase, *zbuf++, *zadjust++, *abuf++);
+					f(*dest, srcv, zbase, *zbuf++, static_cast<signed char>(*zadjust++), *abuf++);
 				else if constexpr (UseZBuffer && !UseABuffer)
-					f(*dest, srcv, zbase, *zbuf++, *zadjust++);
+					f(*dest, srcv, zbase, *zbuf++, static_cast<signed char>(*zadjust++));
 				else if constexpr (!UseZBuffer && UseABuffer)
 					f(*dest, srcv, *abuf++);
 				else // !UseZBuffer && !UseABuffer

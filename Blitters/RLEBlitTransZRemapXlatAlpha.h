@@ -5,14 +5,17 @@
 DEFINE_RLE_BLITTER(RLEBlitTransZRemapXlatAlpha)
 {
 public:
-	inline explicit RLEBlitTransZRemapXlatAlpha(byte* remap, T* data, int shadecount) noexcept
+	inline explicit RLEBlitTransZRemapXlatAlpha(byte** remap, T* data, int shadecount) noexcept
 	{
-		Remap = &remap;
+		Remap = remap;
 		PaletteData = data;
 		AlphaRemapper = AlphaLightingRemapClass::FindOrAllocate(shadecount);
 	}
 
-	virtual ~RLEBlitTransZRemapXlatAlpha() override final = default;
+	virtual ~RLEBlitTransZRemapXlatAlpha() override final
+	{
+		AlphaLightingRemapClass::Release(AlphaRemapper);
+	}
 
 	virtual void Blit_Copy(void* dst, byte* src, int len, int line, int zbase, WORD* zbuf, WORD* abuf, int alvl, int warp, byte* zadjust)
 	{
@@ -21,9 +24,9 @@ public:
 
 		Process_Pre_Lines<false, true>(dest, src, len, line, zbuf, abuf);
 
-		auto handler = [this](T& dest, byte srcv, WORD abufv)
+		auto handler = [this, adata](T& dest, byte srcv, WORD abufv)
 		{
-			dest = PaletteData[*Remap[srcv] | adata[abufv]];
+			dest = PaletteData[(*Remap)[srcv] | adata[abufv]];
 		};
 
 		Process_Pixel_Datas<false, true>(dest, src, len, zbase, zbuf, abuf, zadjust, handler);
@@ -34,7 +37,7 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	byte** Remap;
 	T* PaletteData;
 	AlphaLightingRemapClass* AlphaRemapper;

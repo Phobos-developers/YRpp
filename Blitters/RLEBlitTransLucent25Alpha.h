@@ -12,7 +12,10 @@ public:
 		AlphaRemapper = AlphaLightingRemapClass::FindOrAllocate(shadecount);
 	}
 
-	virtual ~RLEBlitTransLucent25Alpha() override final = default;
+	virtual ~RLEBlitTransLucent25Alpha() override final
+	{
+		AlphaLightingRemapClass::Release(AlphaRemapper);
+	}
 
 	virtual void Blit_Copy(void* dst, byte* src, int len, int line, int zbase, WORD* zbuf, WORD* abuf, int alvl, int warp, byte* zadjust)
 	{
@@ -21,9 +24,9 @@ public:
 
 		Process_Pre_Lines<false, true>(dest, src, len, line, zbuf, abuf);
 
-		auto handler = [this](T& dest, byte srcv, WORD abufv)
+		auto handler = [this, adata](T& dest, byte srcv, WORD abufv)
 		{
-			dest = (Mask & (dest >> 2)) + 3 * (Mask & (PaletteData[srcv | adata[*abuf]] >> 2));
+			dest = (Mask & (dest >> 2)) + 3 * (Mask & (PaletteData[srcv | adata[abufv]] >> 2));
 		};
 
 		Process_Pixel_Datas<false, true>(dest, src, len, zbase, zbuf, abuf, zadjust, handler);
@@ -34,8 +37,8 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	T* PaletteData;
-	WORD Mask;
 	AlphaLightingRemapClass* AlphaRemapper;
+	WORD Mask;
 };

@@ -5,9 +5,9 @@
 DEFINE_RLE_BLITTER(RLEBlitTransZRemapXlat)
 {
 public:
-	inline explicit RLEBlitTransZRemapXlat(byte* remap, T* data) noexcept
+	inline explicit RLEBlitTransZRemapXlat(byte** remap, T* data) noexcept
 	{
-		Remap = &remap;
+		Remap = remap;
 		PaletteData = data;
 	}
 
@@ -21,7 +21,7 @@ public:
 
 		auto handler = [this](T& dest, byte srcv)
 		{
-			dest = PaletteData[*Remap[srcv]];
+			dest = PaletteData[(*Remap)[srcv]];
 		};
 
 		Process_Pixel_Datas<false, false>(dest, src, len, zbase, zbuf, abuf, zadjust, handler);
@@ -32,7 +32,7 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	byte** Remap;
 	T* PaletteData;
 };

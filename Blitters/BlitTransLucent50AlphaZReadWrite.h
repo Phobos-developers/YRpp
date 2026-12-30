@@ -12,7 +12,10 @@ public:
 		AlphaRemapper = AlphaLightingRemapClass::FindOrAllocate(shadecount);
 	}
 
-	virtual ~BlitTransLucent50AlphaZReadWrite() override final = default;
+	virtual ~BlitTransLucent50AlphaZReadWrite() override final
+	{
+		AlphaLightingRemapClass::Release(AlphaRemapper);
+	}
 
 	virtual void Blit_Copy(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp) override final
 	{
@@ -24,10 +27,10 @@ public:
 
 		while (len--)
 		{
+			byte idx = *src++;
 			WORD& zbufv = *zbuf++;
-			if (zval < zbufv)
+			if (idx && zval < zbufv)
 			{
-				if (byte idx = *src++)
 				{
 					*dest = (Mask & (*dest >> 1)) + (Mask & (PaletteData[idx | adata[*abuf]] >> 1));
 					zbufv = zval;
@@ -47,18 +50,18 @@ public:
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp)
+	virtual void Blit_Move(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl) override final
 	{
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, int warp, WORD tint)
+	virtual void Blit_Move_Tinted(void* dst, byte* src, int len, int zval, WORD* zbuf, WORD* abuf, int alvl, WORD tint) override final
 	{
 		Blit_Copy(dst, src, len, zval, zbuf, abuf, alvl, 0);
 	}
 
-private:
+public:
 	T* PaletteData;
-	WORD Mask;
 	AlphaLightingRemapClass* AlphaRemapper;
+	WORD Mask;
 };

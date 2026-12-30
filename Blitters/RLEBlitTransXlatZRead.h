@@ -18,7 +18,7 @@ public:
 
 		Process_Pre_Lines<true, false>(dest, src, len, line, zbuf, abuf);
 
-		auto handler = [this](T& dest, byte srcv, int zbase, WORD zbufv, byte zadjustv)
+		auto handler = [this](T& dest, byte srcv, int zbase, WORD zbufv, signed char zadjustv)
 		{
 			int zval = zbase - zadjustv;
 			if (zval < zbufv)
@@ -33,6 +33,6 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	T* PaletteData;
 };

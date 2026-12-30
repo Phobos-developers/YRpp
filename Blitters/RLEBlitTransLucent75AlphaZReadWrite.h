@@ -12,7 +12,10 @@ public:
 		AlphaRemapper = AlphaLightingRemapClass::FindOrAllocate(shadecount);
 	}
 
-	virtual ~RLEBlitTransLucent75AlphaZReadWrite() override final = default;
+	virtual ~RLEBlitTransLucent75AlphaZReadWrite() override final
+	{
+		AlphaLightingRemapClass::Release(AlphaRemapper);
+	}
 
 	virtual void Blit_Copy(void* dst, byte* src, int len, int line, int zbase, WORD* zbuf, WORD* abuf, int alvl, int warp, byte* zadjust)
 	{
@@ -21,12 +24,12 @@ public:
 
 		Process_Pre_Lines<true, true>(dest, src, len, line, zbuf, abuf);
 
-		auto handler = [this](T& dest, byte srcv, int zbase, WORD& zbufv, byte zadjustv, WORD abufv)
+		auto handler = [this, adata](T& dest, byte srcv, int zbase, WORD& zbufv, signed char zadjustv, WORD abufv)
 		{
 			int zval = zbase - zadjustv;
 			if (zval < zbufv)
 			{
-				dest = 3 * (Mask & (dest >> 2)) + (Mask & (PaletteData[srcv | adata[*abuf]] >> 2));
+				dest = 3 * (Mask & (dest >> 2)) + (Mask & (PaletteData[srcv | adata[abufv]] >> 2));
 				zbufv = zval;
 			}
 		};
@@ -39,8 +42,8 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	T* PaletteData;
-	WORD Mask;
 	AlphaLightingRemapClass* AlphaRemapper;
+	WORD Mask;
 };

@@ -32,7 +32,7 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	T* PaletteData;
 	WORD Mask;
 };

@@ -5,14 +5,17 @@
 DEFINE_RLE_BLITTER(RLEBlitTransZRemapXlatAlphaZReadWrite)
 {
 public:
-	inline explicit RLEBlitTransZRemapXlatAlphaZReadWrite(byte* remap, T* data, int shadecount) noexcept
+	inline explicit RLEBlitTransZRemapXlatAlphaZReadWrite(byte** remap, T* data, int shadecount) noexcept
 	{
-		Remap = &remap;
+		Remap = remap;
 		PaletteData = data;
 		AlphaRemapper = AlphaLightingRemapClass::FindOrAllocate(shadecount);
 	}
 
-	virtual ~RLEBlitTransZRemapXlatAlphaZReadWrite() override final = default;
+	virtual ~RLEBlitTransZRemapXlatAlphaZReadWrite() override final
+	{
+		AlphaLightingRemapClass::Release(AlphaRemapper);
+	}
 
 	virtual void Blit_Copy(void* dst, byte* src, int len, int line, int zbase, WORD* zbuf, WORD* abuf, int alvl, int warp, byte* zadjust)
 	{
@@ -21,12 +24,12 @@ public:
 
 		Process_Pre_Lines<true, true>(dest, src, len, line, zbuf, abuf);
 
-		auto handler = [this](T& dest, byte srcv, int zbase, WORD& zbufv, byte zadjustv, WORD abufv)
+		auto handler = [this, adata](T& dest, byte srcv, int zbase, WORD& zbufv, signed char zadjustv, WORD abufv)
 		{
 			int zval = zbase - zadjustv;
 			if (zval < zbufv)
 			{
-				dest = PaletteData[*Remap[srcv] | adata[abufv]];
+				dest = PaletteData[(*Remap)[srcv] | adata[abufv]];
 				zbufv = zval;
 			}
 		};
@@ -39,7 +42,7 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	byte** Remap;
 	T* PaletteData;
 	AlphaLightingRemapClass* AlphaRemapper;

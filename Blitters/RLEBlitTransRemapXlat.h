@@ -21,7 +21,7 @@ public:
 
 		auto handler = [this](T& dest, byte srcv)
 		{
-			dest = PaletteData[RemapDest[srcv]];
+			dest = PaletteData[RemapData[srcv]];
 		};
 
 		Process_Pixel_Datas<false, false>(dest, src, len, zbase, zbuf, abuf, zadjust, handler);
@@ -32,7 +32,7 @@ public:
 		Blit_Copy(dst, src, len, line, zbase, zbuf, abuf, alvl, warp, zadjust);
 	}
 
-private:
+public:
 	T* RemapData;
 	T* PaletteData;
 };

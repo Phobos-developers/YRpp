@@ -11,7 +11,10 @@ public:
 		AlphaRemapper = AlphaLightingRemapClass::FindOrAllocate(shadecount);
 	}
 
-	virtual ~RLEBlitTransXlatAlphaZRead() override final = default;
+	virtual ~RLEBlitTransXlatAlphaZRead() override final
+	{
+		AlphaLightingRemapClass::Release(AlphaRemapper);
+	}
 
 	virtual void Blit_Copy(void* dst, byte* src, int len, int line, int zbase, WORD* zbuf, WORD* abuf, int alvl, int warp, byte* zadjust)
 	{
@@ -20,7 +23,7 @@ public:
 
 		Process_Pre_Lines<true, true>(dest, src, len, line, zbuf, abuf);
 
-		auto handler = [this](T& dest, byte srcv, int zbase, WORD zbufv, byte zadjustv, WORD abufv)
+		auto handler = [this, adata](T& dest, byte srcv, int zbase, WORD zbufv, signed char zadjustv, WORD abufv)
 		{
 			int zval = zbase - zadjustv;
 			if (zval < zbufv)
@@ -37,7 +40,7 @@ public:
 
 		Process_Pre_Lines<true, true>(dest, src, len, line, zbuf, abuf);
 
-		auto handler = [this](T& dest, byte srcv, int zbase, WORD zbufv, byte zadjustv, WORD abufv)
+		auto handler = [this, adata, tint](T& dest, byte srcv, int zbase, WORD zbufv, signed char zadjustv, WORD abufv)
 		{
 			int zval = zbase - zadjustv;
 			if (zval < zbufv)
@@ -47,7 +50,7 @@ public:
 		Process_Pixel_Datas<true, true>(dest, src, len, zbase, zbuf, abuf, zadjust, handler);
 	}
 
-private:
+public:
 	T* PaletteData;
 	AlphaLightingRemapClass* AlphaRemapper;
 };
