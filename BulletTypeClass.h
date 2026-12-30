@@ -103,7 +103,7 @@ public:
 	bool Vertical;
 	double Elasticity;
 	int Acceleration;
-	ColorScheme* Color;
+	int ColorSchemeIndex;
 	AnimTypeClass* Trailer;
 	int ROT;
 	int CourseLockDuration;

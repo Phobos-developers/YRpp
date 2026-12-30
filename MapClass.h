@@ -188,6 +188,7 @@ public:
 	DEFINE_REFERENCE(MapClass, Instance, 0x87F7E8u)
 
 	DEFINE_REFERENCE(CellClass, InvalidCell, 0xABDC50u)
+	DEFINE_ARRAY_REFERENCE(CellStruct, [309], OcclusionOffset, 0xABCF60u)
 
 	static const int MaxCells = 0x40000;
 

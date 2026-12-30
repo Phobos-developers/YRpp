@@ -144,10 +144,20 @@ public:
 class NOVTABLE BSurface : public XSurface
 {
 public:
+	static constexpr uintptr_t VTable = 0x7E2070u;
 	DEFINE_REFERENCE(BSurface, VoxelSurface, 0xB2D928)
 
-	BSurface() : XSurface(), Buffer { this->Width * this->Height * 2 } { BytesPerPixel = 2; ((int*)this)[0] = 0x7E2070; }
-	BSurface(int width, int height) : XSurface { width, height }, Buffer { width * height * 2 } { BytesPerPixel = 2; ((int*)this)[0] = 0x7E2070; }
+	BSurface() : XSurface(), Buffer { this->Width * this->Height * 2 } { BytesPerPixel = 2; ((int*)this)[0] = VTable; }
+	BSurface(int width, int height) : XSurface { width, height }, Buffer { width * height * 2 } { BytesPerPixel = 2; ((int*)this)[0] = VTable; }
+	BSurface(int width, int height, int bpp, void* pBuffer)
+		: XSurface { noinit_t{} }, Buffer { pBuffer, width * height * bpp }
+	{
+		Width = width;
+		Height = height;
+		LockLevel = 0;
+		BytesPerPixel = bpp;
+		((uintptr_t*)this)[0] = VTable;
+	}
 
 	MemoryBuffer Buffer;
 };
@@ -202,6 +212,7 @@ inline Point2D* __fastcall Simple_Text_Print_Wide(
 class NOVTABLE DSurface : public XSurface
 {
 public:
+	static constexpr uintptr_t VTable = 0x7E85D4u;
 	DSurface(noinit_t) : XSurface { noinit_t{} } {}
 
 	DEFINE_REFERENCE(DSurface*, Tile, 0x8872FCu)
@@ -215,6 +226,7 @@ public:
 	DEFINE_REFERENCE(RectangleStruct, SidebarBounds, 0x886F90u)
 	DEFINE_REFERENCE(RectangleStruct, ViewBounds, 0x886FA0u)
 	DEFINE_REFERENCE(RectangleStruct, WindowBounds, 0x886FB0u)
+	DEFINE_REFERENCE(WORD, HalfbrightMask, 0x8A0DE8u)
 
 	virtual bool DrawGradientLine(RectangleStruct* pRect, Point2D* pStart, Point2D* pEnd,
 		ColorStruct* pStartColor, ColorStruct* pEndColor, float fStep, int nColor) R0;

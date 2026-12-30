@@ -2,6 +2,70 @@
 
 #include <ObjectTypeClass.h>
 
+#pragma pack(push, 4)
+struct IsoTileRecord
+{
+	int X;
+	int Y;
+	int ExtraOffset;
+	int ZDataOffset;
+	int ExtraZOffset;
+	int ExtraX;
+	int ExtraY;
+	int ExtraWidth;
+	int ExtraHeight;
+	unsigned int IsHasExtraData : 1;
+	unsigned int IsHasZData : 1;
+	unsigned int IsRandomized : 1;
+	unsigned char Height;
+	signed char TileType;
+	signed char RampType;
+	ColorStruct LowColor;
+	ColorStruct HighColor;
+};
+static_assert(sizeof(IsoTileRecord) == 0x34);
+
+struct IsoTileSet
+{
+	int MapWidth;
+	int MapHeight;
+	int Width;
+	int Height;
+	const IsoTileRecord* Tiles[1];
+
+	int TileCount() const { return MapWidth * MapHeight; }
+	const IsoTileRecord* FetchRecord(int index) const { return Tiles[index % TileCount()]; }
+};
+#pragma pack(pop)
+
+struct IsoDrawDataStruct
+{
+	unsigned char* Source;
+	unsigned char* DepthSource;
+	unsigned short* Palette;
+	unsigned short* Depth;
+	unsigned short* Intensity;
+	unsigned short* Dest;
+	unsigned short* Shades;
+	unsigned char* RowOffsets;
+	unsigned char* RowStarts;
+	unsigned char* RowLengths;
+	unsigned char* SourceBase;
+	unsigned char* DepthSourceBase;
+	uintptr_t DestRow;
+	uintptr_t DepthRow;
+	uintptr_t IntensityRow;
+	int TileWidth;
+	int RowCount;
+	int StartX;
+	int StartY;
+	unsigned int DepthBase;
+	int DepthPitch;
+	int IntensityPitch;
+	int DestPitch;
+};
+static_assert(sizeof(IsoDrawDataStruct) == 0x5C);
+
 class NOVTABLE IsometricTileTypeClass : public ObjectTypeClass
 {
 public:
@@ -9,6 +73,7 @@ public:
 
 	//Array
 	DEFINE_REFERENCE(DynamicVectorClass<IsometricTileTypeClass*>, Array, 0xA8ED28u)
+	DEFINE_REFERENCE(IsoDrawDataStruct, IsoDrawData, 0xAA10B8u)
 
 	//IPersist
 	virtual HRESULT __stdcall GetClassID(CLSID* pClassID) R0;
@@ -30,7 +95,7 @@ public:
 	virtual bool SpawnAtMapCoords(CellStruct* pMapCoords, HouseClass* pOwner) R0;
 
 	virtual ObjectClass* CreateObject(HouseClass* pOwner) R0;
-	virtual void vt_entry_90(DWORD dwUnk) RX;
+	virtual CellStruct* GetFoundationData(bool IncludeBib) const override R0;
 
 	virtual SHPStruct* GetImage() const R0;
 
@@ -56,9 +121,9 @@ public:
 	int ArrayIndex;
 	int MarbleMadnessTile;
 	int NonMarbleMadnessTile;
-	DWORD unk_2A0;
-	DynamicVectorClass<Color16Struct*> unk_2A4;
-	DWORD unk_2BC;
+	int SetStartIndex;
+	DynamicVectorClass<Color16Struct*> RadarColors;
+	IsometricTileTypeClass* NextTileInSet;
 	int ToSnowTheater;
 	int ToTemperateTheater;
 	int TileAnimIndex; //Tile%02dAnim, actually an AnimTypeClass array index...
@@ -71,13 +136,13 @@ public:
 	bool ShadowCaster;
 	bool AllowToPlace; //default true
 	bool RequiredByRMG;
-	DWORD unk_2E4;
-	DWORD unk_2E8;
+	int Width;
+	int Height;
 	DWORD unk_2EC;
-	int unk_2F0; //default 1, no idea
-	bool unk_2F4; //like always true
+	int NumTilesInSet; // default 1
+	bool HasImageFile;
 	char FileName[0xE]; // WARNING! Westwood strncpy's 0xE bytes into this buffer without NULL terminating it.
 	bool AllowBurrowing;
 	bool AllowTiberium;
-	DWORD unk_308;
+	int UsageCount;
 };

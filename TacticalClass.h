@@ -21,6 +21,7 @@ class NOVTABLE TacticalClass : public AbstractClass
 {
 public:
 	DEFINE_REFERENCE(TacticalClass*, Instance, 0x887324u)
+	DEFINE_ARRAY_REFERENCE(signed char, [256], ShadowFrames, 0x7F4194u)
 
 	virtual bool sub_6DBB60(CoordStruct const& a2, CoordStruct const& a3, COLORREF a4, DWORD dwUnk) R0;
 

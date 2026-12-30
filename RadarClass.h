@@ -1,7 +1,11 @@
 #pragma once
 
+#include <Audio.h>
 #include <DisplayClass.h>
 struct RadarTrackingStruct;
+class RGBClass;
+class DSurface;
+class BSurface;
 
 enum class RadarStateType : int
 {
@@ -11,6 +15,16 @@ enum class RadarStateType : int
 	Activating = 3,
 	NextMovie = 4,
 	MovieDone = 5
+};
+
+enum class RadarModeType : int
+{
+	Unavailable = 0,
+	Tactical = 1,
+	PlayerNames = 2,
+	Movie = 3,
+	Mode_4 = 4,
+	Mode_5 = 5
 };
 
 class NOVTABLE RadarClass : public DisplayClass
@@ -35,8 +49,8 @@ public:
 
 	//RadarClass
 	virtual void DisposeOfArt() RX;
-	virtual void* vt_entry_CC(void* out_pUnk, Point2D* pPoint) R0;
-	virtual void vt_entry_D0(DWORD dwUnk) RX;
+	virtual CellStruct* ClickCellCalc(CellStruct* pOutCell, const Point2D& point) const R0;
+	virtual void SetTacticalPosition(const CoordStruct& coord) RX;
 	virtual void Init_For_House() RX;
 
 	//Non-virtual
@@ -65,56 +79,46 @@ protected:
 	//===========================================================================
 
 public:
-	DWORD unknown_11E8;
-	DWORD unknown_11EC;
-	int RadarX;
-	DWORD unknown_11F4;
-	DWORD unknown_11F8;
-	DWORD unknown_11FC;
-	DWORD unknown_1200;
-	DWORD unknown_1204;
-	DWORD unknown_1208;
-	RectangleStruct unknown_rect_120C;
-	DWORD unknown_121C;
-	DWORD unknown_1220;
-	DynamicVectorClass<CellStruct> unknown_cells_1124;
-	DWORD unknown_123C;
-	DWORD unknown_1240;
-	DWORD unknown_1244;
-	DWORD unknown_1248;
-	DWORD unknown_124C;
-	DWORD unknown_1250;
-	DWORD unknown_1254;
-	HashTable<RadarTrackingStruct, TechnoClass*>* unknown_1258;
-	DynamicVectorClass<Point2D> unknown_points_125C;
-	DWORD unknown_1274;
+	int RadarY;
+	int RadarFrameY;
+	int RadarInnerX;
+	int RadarInnerY;
+	int RadarInnerWidth;
+	int RadarInnerHeight;
+	int RadarPixelWidth;
+	int RadarPixelHeight;
+	int ViewRectColor;
+	RectangleStruct LastDrawRect;
+	DSurface* RadarSurface;
+	BSurface* BackgroundSurface;
+	DynamicVectorClass<CellStruct> BackgroundStack;
+	RGBClass* BackgroundColors;
+	int RadarCellWidth;
+	int RadarCellHeight;
+	RectangleStruct CellRedrawRect;
+	HashTable<RadarTrackingStruct, TechnoClass*>* RadarTrackingTable;
+	DynamicVectorClass<Point2D> PixelStack;
+	unsigned char* PixelFlags;
 	DynamicVectorClass<Point2D> FoundationTypePixels[22];
 	float RadarSizeFactor;
-	int unknown_int_148C;
-	DWORD unknown_1490;
+	int RadarScale;
+	int RadarXOffset;
 	DWORD unknown_1494;
-	DWORD unknown_1498;
+	int RadarYOffset;
 	RectangleStruct RadarRect;
 	RadarStateType RadarState;
-	DWORD unknown_14B0;
-	DWORD unknown_14B4;
-	DWORD unknown_14B8;
-	bool unknown_bool_14BC;
-	bool unknown_bool_14BD;
-	DWORD unknown_14C0;
-	DWORD unknown_14C4;
-	DWORD unknown_14C8;
-	DWORD unknown_14CC;
-	DWORD unknown_14D0;
-	int unknown_int_14D4;
+	RadarModeType RadarMode;
+	RadarModeType SuspendedRadarMode;
+	int TransmissionState;
+	bool IsScenarioHeld;
+	bool IsMoviePlaying;
+	AudioController MovieSound;
+	int TransmissionVox;
 	bool IsAvailableNow;
-	bool unknown_bool_14D9;
-	bool unknown_bool_14DA;
+	bool IsToRedraw;
+	bool FullRedraw;
 	RectangleStruct RadarViewRect;
-	DWORD unknown_14EC;
-	DWORD unknown_14F0;
-	DWORD unknown_14F4;
-	DWORD unknown_14F8;
+	RectangleStruct OldRadarViewRect;
 	int RadarAnimFrame; // 0x14FC
 	SysTimerClass RadarAnimTimer; // 0x1500
 };

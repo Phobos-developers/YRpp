@@ -11,6 +11,8 @@
 #include <Helpers/CompileTime.h>
 #include <Surface.h>
 
+class Blitter;
+class LightConvertClass;
 class VoxLib;
 template<typename T>
 class Vector3D;
@@ -149,6 +151,11 @@ public:
 	DEFINE_REFERENCE(bool, AllowSoftwareBlitStretch, 0x8A0DEE)
 
 	DEFINE_REFERENCE(Matrix3D, VoxelTransformMatrix, 0x887430);
+	DEFINE_REFERENCE(unsigned char*, VoxelBuffer, 0x887464u);
+	DEFINE_REFERENCE(unsigned char*, VoxelBufferCursor, 0x887468u);
+	DEFINE_REFERENCE(int, BulletVoxelFlatDepthBias, 0x81AF00u);
+	DEFINE_REFERENCE(RectangleStruct, UnitCompositeDirtyRect, 0xB1CFC0u);
+	DEFINE_REFERENCE(ConvertClass*, EightBitDrawer, 0xB1D140u);
 
 	//TextBox dimensions for tooltip-style boxes
 	static RectangleStruct* __fastcall GetTextDimensions(
@@ -207,6 +214,15 @@ public:
 	static bool __fastcall BitBlit(Surface* dest, RectangleStruct* destrect, Surface* source, RectangleStruct* sourcerect, void* blitter, int z, ZGradient zgrad, int a, int tint)
 	{
 		JMP_STD(0x437350);
+	}
+
+	static void __fastcall BlitBlock(
+		DSurface* dest, const LightConvertClass* convert, Surface* source,
+		const RectangleStruct* srcRect, const Point2D* dstPoint,
+		const RectangleStruct* clipRect, int zAdjust, Blitter* blitter,
+		int zRemap, ZGradient zGrad, int brightness, WORD tint, int warp)
+	{
+		JMP_STD(0x4AF2A0);
 	}
 
 	/*
@@ -298,10 +314,17 @@ public:
 	void* GetBuffer(int X, int Y) { JMP_THIS(0x4114B0); }
 
 	template<typename T>
-	void AdjustPointer(T*& ptr)
+	void AdjustPointer(T*& ptr) const
 	{
 		if (ptr >= BufferTail)
 			reinterpret_cast<char*&>(ptr) -= BufferSize;
+	}
+
+	template<typename T>
+	void AdjustPointerUnderflow(T*& ptr) const
+	{
+		if (ptr < BufferHead)
+			reinterpret_cast<char*&>(ptr) += BufferSize;
 	}
 
 	RectangleStruct Bounds;
@@ -315,10 +338,23 @@ public:
 	int Height;
 };
 
+struct ZGradStruct
+{
+	int Unknown_00;
+	int LineIncrement;
+	int StepDenominator;
+	int StepNumerator;
+	int WrapIncrement;
+	bool IsTopDown;
+	PROTECTED_PROPERTY(BYTE, align_15[3]);
+};
+static_assert(sizeof(ZGradStruct) == 0x18);
+
 class NOVTABLE ZBuffer
 {
 public:
 	DEFINE_REFERENCE(ZBuffer*, Instance, 0x887644)
+	DEFINE_ARRAY_REFERENCE(ZGradStruct, [4], ZGradients, 0x817710u)
 
 	ZBuffer(RectangleStruct Rect) { JMP_THIS(0x7BC970); }
 	bool BlitTo(Surface* pSurface, int X, int Y, int Offset, int Size) { JMP_THIS(0x7BCA50); }
@@ -331,10 +367,17 @@ public:
 	void* GetBuffer(int X, int Y) { JMP_THIS(0x7BD130); }
 
 	template<typename T>
-	void AdjustPointer(T*& ptr)
+	void AdjustPointer(T*& ptr) const
 	{
 		if (ptr >= BufferTail)
 			reinterpret_cast<char*&>(ptr) -= BufferSize;
+	}
+
+	template<typename T>
+	void AdjustPointerUnderflow(T*& ptr) const
+	{
+		if (ptr < BufferHead)
+			reinterpret_cast<char*&>(ptr) += BufferSize;
 	}
 
 	RectangleStruct Bounds;
@@ -355,6 +398,12 @@ struct VoxelCacheStruct
 	unsigned short Width;
 	unsigned short Height;
 	void* Buffer;
+};
+
+struct SurfaceRegion
+{
+	Point2D Point;
+	RectangleStruct Bounds;
 };
 
 /*

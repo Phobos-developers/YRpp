@@ -16,6 +16,7 @@ public:
 
 	//Static
 	DEFINE_REFERENCE(DynamicVectorClass<AlphaShapeClass*>, Array, 0x88A0F0u)
+	DEFINE_ARRAY_REFERENCE(unsigned char, [256][256], BrightnessTable, 0x88A118u)
 
 	//IPersist
 	virtual HRESULT __stdcall GetClassID(CLSID* pClassID) R0;

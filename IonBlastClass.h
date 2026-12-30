@@ -8,10 +8,14 @@
 
 #include <GeneralDefinitions.h>
 
+class BSurface;
+
 class IonBlastClass
 {
 public:
 	DEFINE_REFERENCE(DynamicVectorClass<IonBlastClass*>, Array, 0xAA0118u)
+	DEFINE_ARRAY_REFERENCE(int, [289], SpiralIndexToSurfaceLUT, 0xA9FAE8u)
+	DEFINE_ARRAY_REFERENCE(BSurface*, [80], BlastSurfaces, 0xA9FFC8u)
 
 	static void UpdateAll()
 		{ JMP_STD(0x53D310); }
